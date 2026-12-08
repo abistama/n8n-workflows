@@ -1,0 +1,158 @@
+{
+  "name": "Crear QR dinámico editable | herramient.as",
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "a61797c1-b7cc-48c9-b2f4-ca0dbd6499e4",
+      "name": "Inicio manual",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        336
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "1f5da8e6-2ba3-41da-905d-49c3528d99c0",
+              "name": "title",
+              "value": "QR de prueba n8n",
+              "type": "string"
+            },
+            {
+              "id": "31326d4a-997c-4b2d-8371-0b35bb152766",
+              "name": "url",
+              "value": "https://example.com",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "69554d94-49bb-4b94-b9ba-e299f55e7d15",
+      "name": "Datos del QR",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        240,
+        336
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://herramient.as/api/v1/qr/dinamicos",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpBearerAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ kind: \"website\", title: $json.title, content: { url: $json.url }, design: { style: \"square\", color: \"#000000\" } }) }}",
+        "options": {}
+      },
+      "id": "9ebeb951-fdd5-4e9f-8a02-976671e5eac1",
+      "name": "Crear QR dinámico",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        480,
+        336
+      ]
+    },
+    {
+      "parameters": {
+        "url": "={{ 'https://herramient.as/api/v1/qr/dinamicos/' + ($json.code ?? $json.data?.code ?? $json.qr?.code ?? $json.qr_code?.code) + '/imagen' }}",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpBearerAuth",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "format",
+              "value": "png"
+            },
+            {
+              "name": "size",
+              "value": "1024"
+            }
+          ]
+        },
+        "options": {
+          "response": {
+            "response": {
+              "responseFormat": "file"
+            }
+          }
+        }
+      },
+      "id": "25133529-9ef9-4115-ae3f-23be9821883d",
+      "name": "Descargar PNG",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        720,
+        336
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## QR dinámico con herramient.as\n\n1. Obtén tu API key en https://herramient.as/api-docs.\n2. Crea una credencial Bearer Auth e introduce tu API key, sin el prefijo Bearer.\n3. Selecciona la misma credencial en ambos nodos HTTP.\n4. Edita los datos del QR y ejecuta el workflow.\n5. Descarga el PNG desde la salida Binary.\n\nPrueba de 3 días; no activa ni gasta créditos de activación. La API consume cuota. No imprimir para uso permanente hasta activar el QR. Cada ejecución crea otro QR.",
+        "height": 280,
+        "width": 930
+      },
+      "id": "e80639d9-6ae5-4a0d-9c20-80be3a431689",
+      "name": "Instrucciones",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ]
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Inicio manual": {
+      "main": [
+        [
+          {
+            "node": "Datos del QR",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Datos del QR": {
+      "main": [
+        [
+          {
+            "node": "Crear QR dinámico",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Crear QR dinámico": {
+      "main": [
+        [
+          {
+            "node": "Descargar PNG",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "nodeGroups": [],
+  "tags": []
+}

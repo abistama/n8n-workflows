@@ -1,0 +1,15 @@
+# OS and editor files
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.swp
+
+# Node.js (not used as a package, ignored in case tooling is run locally)
+node_modules/
+
+# Local n8n exports and secrets that must never be committed
+.env
+.env.*
+*.local.json
+*.credentials.json
